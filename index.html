@@ -862,4 +862,61 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 </script>
+  </script>
+  <div id="login-universo" style="
+position:fixed; inset:0; z-index:99999;
+display:none; align-items:center; justify-content:center;
+background:rgba(5,2,18,.92); font-family:monospace; padding:20px;">
+  <div style="
+  background:#180b30; border:3px solid #d9a7ff;
+  box-shadow:0 0 20px #a855f7; padding:28px;
+  width:100%; max-width:340px; text-align:center; color:white;">
+    <h2>✦ Acceso a nuestro universo ✦</h2>
+    <p>Tamo mi niña ingresa el correo y la contra UwU</p>
+    <input id="login-email" type="email" placeholder="Correo electrónico" style="width:90%;padding:12px;margin:8px 0;">
+    <input id="login-password" type="password" placeholder="Contraseña" style="width:90%;padding:12px;margin:8px 0;">
+    <button id="login-button" style="padding:12px 25px;margin-top:12px;background:#a855f7;color:white;border:0;cursor:pointer;">
+      Entrar
+    </button>
+    <p id="login-error" style="color:#ff9cae;"></p>
+  </div>
+</div>
+
+<script>
+const loginBox = document.getElementById("login-universo");
+const loginButton = document.getElementById("login-button");
+
+async function revisarSesion() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  loginBox.style.display = session ? "none" : "flex";
+}
+
+loginButton.addEventListener("click", async () => {
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+  const error = document.getElementById("login-error");
+
+  loginButton.disabled = true;
+  error.textContent = "Entrando...";
+
+  const { error: loginError } = await supabaseClient.auth.signInWithPassword({
+    email, password
+  });
+
+  loginButton.disabled = false;
+
+  if (loginError) {
+    error.textContent = "Correo o contraseña incorrectos.";
+  } else {
+    error.textContent = "";
+    loginBox.style.display = "none";
+  }
+});
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  loginBox.style.display = "flex";
+});
+
+revisarSesion();
+</script>
 </script></body></html>
