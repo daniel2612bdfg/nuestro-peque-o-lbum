@@ -599,16 +599,88 @@ footer{overflow-wrap:anywhere}
 #pNombre{flex:1 1 100%}
 </style></head>
 <body>
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+     
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-const SUPABASE_URL = "https://uuhmeztxkemxaokcwbmz.supabase.co";
-const SUPABASE_KEY = "sb_publishable_lKV5tfW9b9RlsoW2Cw4hew_9i47DWbg";
-
 const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+  "https://uuhmeztxkemxaokcwbmz.supabase.co",
+  "sb_publishable_lKV5tfW9b9RlsoW2Cw4hew_9i47DWbg"
 );
+
+// Subir fotos o música
+async function subirArchivo(archivo) {
+  if (!archivo) return;
+
+  const nombre = archivo.name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "-");
+
+  const ruta = Date.now() + "-" + nombre;
+
+  const { data, error } = await supabaseClient
+    .storage
+    .from("recuerdos")
+    .upload(ruta, archivo);
+
+  if (error) {
+    alert("Error al subir: " + error.message);
+    return;
+  }
+
+  alert("¡Archivo guardado correctamente! 💜");
+  cargarArchivos();
+}
+
+// Mostrar archivos guardados
+async function cargarArchivos() {
+  const { data, error } = await supabaseClient
+    .storage
+    .from("recuerdos")
+    .list();
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  const galeria = document.getElementById("galeria-archivos");
+  if (!galeria) return;
+
+  galeria.innerHTML = "";
+
+  for (const archivo of data) {
+    if (!archivo.name) continue;
+
+    const { data: urlData, error: urlError } =
+      await supabaseClient.storage
+        .from("recuerdos")
+        .createSignedUrl(archivo.name, 3600);
+
+    if (urlError) continue;
+
+    const url = urlData.signedUrl;
+    const elemento = document.createElement("div");
+
+    if (/\.(jpg|jpeg|png|gif|webp)$/i.test(archivo.name)) {
+      const img = document.createElement("img");
+      img.src = url;
+      img.style.maxWidth = "180px";
+      elemento.appendChild(img);
+    } else if (/\.(mp3|wav|ogg|m4a)$/i.test(archivo.name)) {
+      const audio = document.createElement("audio");
+      audio.src = url;
+      audio.controls = true;
+      elemento.appendChild(audio);
+    } else {
+      elemento.textContent = archivo.name;
+    }
+
+    galeria.appendChild(elemento);
+  }
+}
+
 </script>
   <div id="login-universo" style="
 position:fixed; inset:0; z-index:99999;
